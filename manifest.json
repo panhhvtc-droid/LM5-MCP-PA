@@ -1,0 +1,112 @@
+{
+  "manifest_version": "0.3",
+  "name": "lm5-mcp-pa",
+  "display_name": "LM5-MCP-PA (LogicMachine) v0.3.5 - 30.11.2026",
+  "icon": "icon.png",
+  "version": "0.3.5",
+  "description": "Phien ban 0.3.5 (sua doi 30/11/2026). Ket noi Claude voi LogicMachine 5: object, script, scene, lap lich, Modbus, giao dien (cu + Visu moi), nhieu LM. Copyright © 2026 Nguyễn Phương Anh - Sebeno. GPLv3. Khong lien quan Embedded Systems.",
+  "author": {
+    "name": "Nguyễn Phương Anh - Sebeno",
+    "email": "panhhvtc@gmail.com",
+    "url": "https://github.com/panhhvtc-droid/LM5-MCP-PA"
+  },
+  "server": {
+    "type": "python",
+    "entry_point": "server/lm5_mcp.py",
+    "mcp_config": {
+      "command": "python",
+      "args": [
+        "${__dirname}/server/lm5_mcp.py"
+      ],
+      "env": {
+        "LM_URL": "${user_config.lm_url}",
+        "LM_TOKEN": "${user_config.token}",
+        "LM_USERNAME": "${user_config.username}",
+        "LM_PASSWORD": "${user_config.password}",
+        "LM_READ_ONLY": "${user_config.read_only}",
+        "LM_ALLOW_BUS_WRITE": "${user_config.allow_bus_write}",
+        "LM_DATA_DIR": "${user_config.data_dir}",
+        "LM_NAME": "${user_config.lm_name}"
+      }
+    }
+  },
+  "tools_generated": true,
+  "user_config": {
+    "lm_name": {
+      "type": "string",
+      "title": "Ten cong trinh (tuy chon)",
+      "description": "Ten LM trong Settings, vd 'Nha A'. De trong = mac-dinh.",
+      "required": false,
+      "default": ""
+    },
+    "lm_url": {
+      "type": "string",
+      "title": "Dia chi LogicMachine",
+      "description": "Khach hang co 1 LM: nhap IP vao day, extension mac dinh ket noi LM nay. Lap trinh nhieu cong trinh: co the de trong va them LM bang cach noi voi Claude.",
+      "required": false,
+      "default": ""
+    },
+    "token": {
+      "type": "string",
+      "title": "Token",
+      "description": "Token in ra trong Logs cua LM sau khi chay install.lua",
+      "sensitive": true,
+      "required": false,
+      "default": ""
+    },
+    "username": {
+      "type": "string",
+      "title": "Ten dang nhap LM (neu can)",
+      "description": "Chi dien neu thu muc /user/ cua LM bat mat khau",
+      "required": false,
+      "default": ""
+    },
+    "password": {
+      "type": "string",
+      "title": "Mat khau LM (neu can)",
+      "sensitive": true,
+      "required": false,
+      "default": "",
+      "description": "Mat khau di kem ten dang nhap o tren (neu can)"
+    },
+    "read_only": {
+      "type": "boolean",
+      "title": "Chi doc",
+      "description": "Bat de Claude chi xem, khong sua/ghi gi tren LM",
+      "required": false,
+      "default": false
+    },
+    "allow_bus_write": {
+      "type": "boolean",
+      "title": "Cho phep ghi xuong bus KNX",
+      "description": "Tat de Claude khong gui telegram xuong bus",
+      "required": false,
+      "default": true
+    },
+    "data_dir": {
+      "type": "string",
+      "title": "Thu muc luu backup va nhat ky",
+      "required": false,
+      "default": "",
+      "description": "De trong = Documents/LM5-MCP-PA. Noi luu code cu truoc khi sua va nhat ky moi thao tac ghi"
+    }
+  },
+  "compatibility": {
+    "platforms": [
+      "win32",
+      "darwin",
+      "linux"
+    ],
+    "runtimes": {
+      "python": ">=3.8"
+    }
+  },
+  "license": "GPL-3.0-only",
+  "homepage": "https://github.com/panhhvtc-droid/LM5-MCP-PA",
+  "documentation": "https://github.com/panhhvtc-droid/LM5-MCP-PA#readme",
+  "support": "https://github.com/panhhvtc-droid/LM5-MCP-PA/issues",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/panhhvtc-droid/LM5-MCP-PA.git"
+  }
+}
