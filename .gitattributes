@@ -3,3 +3,4 @@
 *.ps1 text eol=crlf
 *.png binary
 *.mcpb binary
+*.lp linguist-language=Lua
