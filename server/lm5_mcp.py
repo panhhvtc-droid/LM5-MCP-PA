@@ -26,7 +26,7 @@ import urllib.parse
 import urllib.request
 
 SERVER_NAME = "LM5-MCP-PA"
-SERVER_VERSION = "0.3.5"
+SERVER_VERSION = "0.3.6"
 COPYRIGHT = "Copyright © 2026 Nguyễn Phương Anh - Sebeno"
 LICENSE_NAME = "GPLv3 + Dieu khoan bo sung (giu nguyen dong ban quyen)"
 LP_PATH = "/user/lm5-mcp.lp"
@@ -964,20 +964,40 @@ local function oid(addr)
   return o.id
 end
 local id = tonumber(args.id)
-local data = { name = args.name, active = args.active and 1 or 0,
-  trig_object = oid(args.trigger_address), trig_value = tonumber(args.trigger_value) }
-if args.trigger_address == nil or args.trigger_address == '' then data.trig_object = 0 data.trig_value = nil end
-local dupe = db:getone('SELECT id FROM scenes WHERE name=? AND id!=?', args.name, id or -1)
-if dupe then error('da co scene ten: ' .. args.name) end
+local old = nil
 if id then
-  if not db:getone('SELECT id FROM scenes WHERE id=?', id) then error('khong co scene id ' .. id) end
-  db:update('scenes', data, { id = id })
+  old = db:getrow('SELECT * FROM scenes WHERE id=?', id)
+  if not old then error('khong co scene id ' .. id) end
+end
+-- Chi ghi truong nao duoc truyen vao. Sua scene co san (co id): truong bo trong giu nguyen gia tri cu
+-- (truoc 0.3.6 bo trong trigger_address lam MAT object kich hoat, bo trong active lam BAT lai scene dang tat).
+local data = {}
+if args.name ~= nil then data.name = args.name end
+if args.active ~= nil then data.active = args.active and 1 or 0 end
+if args.trigger_address ~= nil then
+  data.trig_object = oid(args.trigger_address)
+  if data.trig_object == 0 then data.trig_value = nil end
+end
+if args.trigger_value ~= nil then
+  if tonumber(data.trig_object or (old and old.trig_object) or 0) == 0 then
+    error('trigger_value can object kich hoat: truyen kem trigger_address')
+  end
+  data.trig_value = tonumber(args.trigger_value)
+end
+local name = data.name or (old and old.name)
+if not name or name == '' then error('thieu ten scene') end
+local dupe = db:getone('SELECT id FROM scenes WHERE name=? AND id!=?', name, id or -1)
+if dupe then error('da co scene ten: ' .. name) end
+if id then
+  if next(data) then db:update('scenes', data, { id = id }) end
+  if args.trigger_address == '' then db:query('UPDATE scenes SET trig_value=NULL WHERE id=?', id) end
 else
+  if data.active == nil then data.active = 1 end
+  if data.trig_object == nil then data.trig_object = 0 end
   data.tagcache = ''
   db:insert('scenes', data)
   id = db:getlastautoid()
 end
-local n = nil
 if args.items then
   local rows = {}
   for i, it in ipairs(args.items) do
@@ -987,28 +1007,40 @@ if args.items then
   end
   db:query('DELETE FROM scene_sequence WHERE scene=?', id)
   for _, r in ipairs(rows) do db:insert('scene_sequence', r) end
-  n = #rows
 end
 lmscenes.reload()
-return { id = id, items = n }
+local sc = db:getrow('SELECT id, name, active, trig_object, trig_value FROM scenes WHERE id=?', id)
+return { id = id, name = sc.name, active = tonumber(sc.active) == 1, trig_object = tonumber(sc.trig_object) or 0,
+  trigger_value = tonumber(sc.trig_value),
+  items = tonumber(db:getone('SELECT COUNT(*) FROM scene_sequence WHERE scene=?', id)) }
 """
 
 
 @tool("lm_save_scene",
-      "Tao scene moi (khong co id) hoac sua scene co san (co id). items = danh sach "
-      "[{\"address\": \"1/7/45\", \"value\": 80, \"delay\": 0, \"bus_write\": true}] - thay TOAN BO danh sach cu; "
-      "bo trong items thi giu nguyen. trigger_address + trigger_value: object/gia tri kich hoat scene (tuy chon). "
-      "value dung kieu cua object: true/false, so, chuoi.",
+      "Tao scene moi (khong co id) hoac sua scene co san (co id). "
+      "SUA scene: chi truyen truong muon doi, truong bo trong GIU NGUYEN (ten, bat/tat, object kich hoat, gia tri kich hoat, danh sach). "
+      "items = danh sach [{\"address\": \"1/7/45\", \"value\": 80, \"delay\": 0, \"bus_write\": true}] - thay TOAN BO danh sach cu. "
+      "trigger_address + trigger_value: object/gia tri kich hoat scene (vd '10/0/0' va 1); "
+      "trigger_address = '' (chuoi rong) de BO object kich hoat. "
+      "TAO moi: name bat buoc, active mac dinh true. value dung kieu cua object: true/false, so, chuoi. "
+      "Ket qua tra ve trang thai scene sau khi ghi (ten, active, trigger_address, trigger_value, so object) de doi chieu.",
       {"name": S, "id": I, "active": B, "trigger_address": S, "trigger_value": I,
-       "items": {"type": "array", "items": {"type": "object"}}}, ["name"], write=True)
+       "items": {"type": "array", "items": {"type": "object"}}}, [], write=True)
 def t_save_scene(a):
     need_write()
-    if a.get("id"):
+    if a.get("id") is None and not (a.get("name") or "").strip():
+        raise LMError("Tao scene moi can 'name' (sua scene co san thi truyen 'id').")
+    if a.get("id") is not None:
         backup_text("scene", f"{a['id']}", t_get_scene({"id": a["id"]}), "json")
-    args = {"id": a.get("id"), "name": a["name"], "active": a.get("active", True),
-            "trigger_address": a.get("trigger_address") or "", "trigger_value": a.get("trigger_value"),
+    args = {"id": a.get("id"), "name": a.get("name"), "active": a.get("active"),
+            "trigger_address": a.get("trigger_address"), "trigger_value": a.get("trigger_value"),
             "items": a.get("items")}
+    if args["trigger_address"] is not None:
+        args["trigger_address"] = str(args["trigger_address"]).strip()
     res, _ = run_lua(SAVE_SCENE_LUA, args)
+    if isinstance(res, dict) and "trig_object" in res:
+        t = res.pop("trig_object")
+        res["trigger_address"] = id2ga(t) if t else None
     return res
 
 
