@@ -1,10 +1,10 @@
 {
   "manifest_version": "0.3",
   "name": "lm5-mcp-pa",
-  "display_name": "LM5-MCP-PA (LogicMachine) v0.3.5 - 30.11.2026",
+  "display_name": "LM5-MCP-PA (LogicMachine) v0.3.6 - 02.12.2026",
   "icon": "icon.png",
-  "version": "0.3.5",
-  "description": "Phien ban 0.3.5 (sua doi 30/11/2026). Ket noi Claude voi LogicMachine 5: object, script, scene, lap lich, Modbus, giao dien (cu + Visu moi), nhieu LM. Copyright © 2026 Nguyễn Phương Anh - Sebeno. GPLv3. Khong lien quan Embedded Systems.",
+  "version": "0.3.6",
+  "description": "Phien ban 0.3.6 (sua doi 02/12/2026). Ket noi Claude voi LogicMachine 5: object, script, scene, lap lich, Modbus, giao dien (cu + Visu moi), nhieu LM. Copyright © 2026 Nguyễn Phương Anh - Sebeno. GPLv3. Khong lien quan Embedded Systems.",
   "author": {
     "name": "Nguyễn Phương Anh - Sebeno",
     "email": "panhhvtc@gmail.com",
