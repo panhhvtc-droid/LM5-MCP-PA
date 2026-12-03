@@ -52,6 +52,7 @@ Cột FW: ghi phiên bản firmware đã test. Kết quả: ✅ đạt · ❌ l�
 | 30 | lm_object_usage | 1/1/10 | thấy script scene 1/0/1, 4/0/1 | ✅ | ⏳ |
 | 31 | lm_save_scene tạo | MCP-TEST scene, 2 object 32/7/x, kích 32/7/10=3 | thấy trong tab Scenes | ✅ | ⏳ |
 | 32 | lm_save_scene sửa | đổi giá trị, thêm object | tab Scenes đúng | ✅ | ⏳ |
+| 32b | lm_save_scene sửa thiếu trường (0.3.6) | chỉ truyền id + items (không trigger_address, không active) | object kích hoạt, giá trị kích hoạt, bật/tắt GIỮ NGUYÊN | ✅ FW 20240426 | ⏳ |
 | 33 | lm_run_scene + kích bằng object | chạy, ghi 32/7/10=3 | 32/7/x đổi giá trị | ✅ | ⏳ |
 | 34 | lm_delete_scene | xoá | mất khỏi tab Scenes, có backup | ✅ | ⏳ |
 | 35 | lm_save_scheduler + event | MCP-TEST lich, 18:30 T2-T6 | tab Schedulers đúng giờ, đúng thứ (days bắt đầu từ Thứ 2) | ✅ (0.2.4 thêm ngày hiệu lực mặc định cả năm) | ⏳ |
